@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useJobsData } from '../contexts/useJobsData';
 import * as jobApplicationService from '../services/jobApplicationService';
+import PremiumBadge from '../components/PremiumBadge';
 
 // Backend statuses (ApplicationStatus) and how they are shown. WITHDRAWN applications are not sent to the employer.
 const STATUS_LABELS = {
@@ -118,6 +119,7 @@ const JobApplicants = () => {
             applicationId: app.id,
             hasResume: app.applicant.hasResume,
             hasProfilePicture: app.applicant.hasProfilePicture,
+            premium: Boolean(app.applicant.premium),
             portfolio: app.applicant.portfolioWebsite || null,
             appliedAt: app.appliedAt,
             status: app.status
@@ -429,8 +431,9 @@ const JobApplicants = () => {
                           textClassName="text-lg"
                         />
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
+                          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1 flex items-center gap-2">
                             {application.applicant.name}
+                            {application.applicant.premium && <PremiumBadge className="w-5 h-5" />}
                           </h3>
                           <p className="text-gray-600 dark:text-gray-400 mb-2">{application.applicant.title}</p>
                           <p className="text-sm text-gray-500 dark:text-gray-500 mb-3">{application.applicant.email}</p>
@@ -540,7 +543,10 @@ const JobApplicants = () => {
                   className="w-16 h-16 mx-auto mb-4"
                   textClassName="text-2xl"
                 />
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{selectedApplicant.name}</h3>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2 flex items-center justify-center gap-2">
+                  {selectedApplicant.name}
+                  {selectedApplicant.premium && <PremiumBadge className="w-6 h-6" />}
+                </h3>
                 <p className="text-gray-600 dark:text-gray-400">{selectedApplicant.title}</p>
               </div>
 
@@ -617,7 +623,10 @@ const JobApplicants = () => {
                     textClassName="text-3xl"
                   />
                 </div>
-                <h3 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">{selectedApplicant.name}</h3>
+                <h3 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2 flex items-center justify-center gap-2">
+                  {selectedApplicant.name}
+                  {selectedApplicant.premium && <PremiumBadge className="w-7 h-7" />}
+                </h3>
                 <p className="text-xl text-primary-600 dark:text-primary-400 mb-2">{selectedApplicant.title}</p>
                 <p className="text-gray-600 dark:text-gray-400">{selectedApplicant.location || 'Location not provided'}</p>
               </div>

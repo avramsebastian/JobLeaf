@@ -111,7 +111,7 @@ class EmployerJobApplicationWebTest {
                 null, seekerId, null, EMPLOYER_ID);
         var profile = new ProfileDetails("Frontend Developer", "Bucharest", "Mid Level", "React developer.", null);
         return new ReceivedApplication(application,
-                new Applicant(seekerId, "Jane", "jane@example.com", "0700000000", profile, true, false));
+                new Applicant(seekerId, "Jane", "jane@example.com", "0700000000", profile, true, false, true));
     }
 
     @Test
@@ -138,6 +138,7 @@ class EmployerJobApplicationWebTest {
                 .andExpect(jsonPath("$[0].applicant.name").value("Jane"))
                 .andExpect(jsonPath("$[0].applicant.jobTitle").value("Frontend Developer"))
                 .andExpect(jsonPath("$[0].applicant.hasResume").value(true))
+                .andExpect(jsonPath("$[0].applicant.premium").value(true))
                 .andExpect(jsonPath("$[0].notes").value("call back"))
                 .andExpect(jsonPath("$[0].job").doesNotExist());
     }

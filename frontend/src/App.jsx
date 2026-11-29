@@ -21,6 +21,8 @@ import MyJobs from "./pages/MyJobs";
 import JobApplicants from "./pages/JobApplicants";
 import Profile from "./pages/Profile";
 import Contact from "./pages/Contact";
+import Premium from "./pages/Premium";
+import PremiumSuccess from "./pages/PremiumSuccess";
 import Dashboard from "./pages/admin/Dashboard";
 import CompanyManagement from "./pages/admin/CompanyManagement";
 import EmployerManagement from "./pages/admin/EmployerManagement";
@@ -65,6 +67,23 @@ function App() {
                     element={
                       <ProtectedRoute allowedRoles={['ROLE_JOB_SEEKER']}>
                         <SavedJobs />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="premium"
+                    element={
+                      <ProtectedRoute allowedRoles={['ROLE_JOB_SEEKER']}>
+                        <Premium />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* Stripe sends the job seeker here after paying (success_url) */}
+                  <Route
+                    path="premium/success"
+                    element={
+                      <ProtectedRoute allowedRoles={['ROLE_JOB_SEEKER']}>
+                        <PremiumSuccess />
                       </ProtectedRoute>
                     }
                   />

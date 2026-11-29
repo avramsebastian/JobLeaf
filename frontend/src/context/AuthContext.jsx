@@ -297,6 +297,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // After the backend confirmed the Stripe payment: show the golden check right away (and after a reload, since the
+  // user is saved in localStorage). A function of the previous user, so the callback never changes.
+  const markPremium = useCallback(() => {
+    setUser(previous => (previous ? { ...previous, premium: true } : previous));
+  }, []);
+
   const logout = async () => {
     setUser(null);
     clearSession();
@@ -356,6 +362,7 @@ export const AuthProvider = ({ children }) => {
     register,
     updateProfile,
     updateProfileComplete,
+    markPremium,
     logout,
     isAuthenticated: !!user,
     isEmployer: user?.role === 'ROLE_EMPLOYER',

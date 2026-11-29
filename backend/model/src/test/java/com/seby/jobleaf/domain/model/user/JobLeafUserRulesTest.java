@@ -1,5 +1,7 @@
 package com.seby.jobleaf.domain.model.user;
 
+import com.seby.jobleaf.domain.exceptions.user.JobSeekerAccessException;
+import com.seby.jobleaf.domain.exceptions.user.PremiumConflictException;
 import com.seby.jobleaf.domain.exceptions.user.UserRoleConflictException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,5 +36,16 @@ class JobLeafUserRulesTest {
                 .hasMessageContaining("Only employers");
         assertThatThrownBy(() -> user(RoleName.ROLE_ADMIN).checkCanBeAssignedToCompany())
                 .isInstanceOf(UserRoleConflictException.class);
+    }
+
+    @Test
+    @DisplayName("Should let only job seekers without Premium buy Premium")
+    void checkCanBuyPremium() {
+        assertThatCode(() -> user(RoleName.ROLE_JOB_SEEKER).checkCanBuyPremium()).doesNotThrowAnyException();
+        var premium = new JobLeafUser(UUID.randomUUID(), "Jane", "jane@example.com", null, RoleName.ROLE_JOB_SEEKER,
+                null, null, null, true);
+        assertThatThrownBy(premium::checkCanBuyPremium).isInstanceOf(PremiumConflictException.class);
+        assertThatThrownBy(() -> user(RoleName.ROLE_EMPLOYER).checkCanBuyPremium())
+                .isInstanceOf(JobSeekerAccessException.class);
     }
 }

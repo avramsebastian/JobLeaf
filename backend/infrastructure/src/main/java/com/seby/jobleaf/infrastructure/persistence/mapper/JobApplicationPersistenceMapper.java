@@ -52,7 +52,8 @@ public class JobApplicationPersistenceMapper {
                 user.getMobileNumber(),
                 details,
                 profile != null && profile.resumeName() != null,
-                profile != null && profile.profilePictureName() != null
+                profile != null && profile.profilePictureName() != null,
+                user.isPremium()
         );
     }
 

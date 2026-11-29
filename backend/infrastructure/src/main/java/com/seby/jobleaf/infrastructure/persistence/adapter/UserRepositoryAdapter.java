@@ -109,6 +109,15 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
         return mapper.toDomain(saved);
     }
 
+    @Override
+    public JobLeafUser markPremium(UUID userId) {
+        JobLeafUserEntity user = loadUser(userId);
+        user.setPremium(true);
+        JobLeafUserEntity saved = userJpaRepository.saveAndFlush(user);
+        log.debug("User {} is now premium", userId);
+        return mapper.toDomain(saved);
+    }
+
     /**
      * The audit history first (it is not linked to the user by a foreign key, so no cascade reaches it), then the
      * user itself, whose delete cascades to profile, saved jobs and applications.

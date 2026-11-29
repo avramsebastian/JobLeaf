@@ -57,6 +57,8 @@ public class PathsConfig {
     public List<String> jobSeekerPaths() {
         return List.of(
                 "/jobleaf/account/jobseeker",
+                "/jobleaf/payments/premium/checkout/jobseeker",
+                "/jobleaf/payments/premium/confirm/jobseeker",
                 "/jobleaf/profile/jobseeker",
                 "/jobleaf/profile/picture/jobseeker",
                 "/jobleaf/profile/resume/jobseeker",

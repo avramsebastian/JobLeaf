@@ -5,7 +5,11 @@ import com.seby.jobleaf.domain.exceptions.auth.UserAlreadyExistsException;
 import com.seby.jobleaf.domain.exceptions.company.CompanyAlreadyExistsException;
 import com.seby.jobleaf.domain.exceptions.job.InvalidJobStatusChangeException;
 import com.seby.jobleaf.domain.exceptions.jobapplication.JobApplicationConflictException;
+import com.seby.jobleaf.domain.exceptions.payment.InvalidPaymentException;
+import com.seby.jobleaf.domain.exceptions.payment.PaymentNotCompletedException;
+import com.seby.jobleaf.domain.exceptions.payment.PaymentProviderException;
 import com.seby.jobleaf.domain.exceptions.profile.ProfileIncompleteException;
+import com.seby.jobleaf.domain.exceptions.user.PremiumConflictException;
 import com.seby.jobleaf.domain.exceptions.user.EmployerAccessException;
 import com.seby.jobleaf.domain.exceptions.user.JobSeekerAccessException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -132,6 +136,47 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                WebRequest request) {
         log.debug("Job seeker access denied: {}", exception.getMessage());
         return problem(HttpStatus.FORBIDDEN, exception.getMessage(), request);
+    }
+
+    /**
+     * Premium is a one-time purchase.
+     */
+    @ExceptionHandler(PremiumConflictException.class)
+    public ResponseEntity<ProblemDetail> handlePremiumConflict(PremiumConflictException exception,
+                                                               WebRequest request) {
+        log.debug("Premium conflict: {}", exception.getMessage());
+        return problem(HttpStatus.CONFLICT, "You already have Premium", request);
+    }
+
+    /**
+     * 402 Payment Required: the Stripe checkout exists but was not paid.
+     */
+    @ExceptionHandler(PaymentNotCompletedException.class)
+    public ResponseEntity<ProblemDetail> handlePaymentNotCompleted(PaymentNotCompletedException exception,
+                                                                   WebRequest request) {
+        log.info("Payment not completed: {}", exception.getMessage());
+        return problem(HttpStatus.PAYMENT_REQUIRED, "The payment was not completed", request);
+    }
+
+    /**
+     * Someone else's, unknown or wrong-amount checkout: never counts as a Premium purchase.
+     */
+    @ExceptionHandler(InvalidPaymentException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidPayment(InvalidPaymentException exception, WebRequest request) {
+        log.warn("Invalid payment confirmation for {}: {}", instancePath(request), exception.getMessage());
+        return problem(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    /**
+     * Stripe down, network problem or missing key: our side, so the details stay in the log, not in the answer.
+     */
+    @ExceptionHandler(PaymentProviderException.class)
+    public ResponseEntity<ProblemDetail> handlePaymentProvider(PaymentProviderException exception,
+                                                               WebRequest request) {
+        log.error("Payment provider failed for {}: {}", instancePath(request), exception.getMessage(),
+                exception.getCause());
+        return problem(HttpStatus.BAD_GATEWAY, "Payments are not available right now. Please try again later.",
+                request);
     }
 
     /**
