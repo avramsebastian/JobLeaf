@@ -117,3 +117,12 @@ export const getResumeUrl = async () => {
     return null;
   }
 };
+
+/**
+ * Permanently deletes the logged-in job seeker's account with the profile, files, saved jobs and applications.
+ * The backend also clears the login cookie.
+ */
+export const deleteAccount = async () => {
+  const response = await httpClient.delete(API_ENDPOINTS.DELETE_ACCOUNT);
+  return response.data;
+};

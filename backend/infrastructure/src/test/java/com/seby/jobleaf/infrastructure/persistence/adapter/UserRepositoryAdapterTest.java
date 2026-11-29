@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -122,5 +123,29 @@ class UserRepositoryAdapterTest {
         when(userJpaRepository.existsByEmail("jane@example.com")).thenReturn(true);
 
         assertThat(adapter().existsByEmail(" Jane@Example.com ")).isTrue();
+    }
+
+    @Test
+    @DisplayName("Should delete the audit history before the user itself")
+    void deleteWithAllData_historyFirst() {
+        var userId = java.util.UUID.randomUUID();
+        when(userJpaRepository.deleteUser(userId)).thenReturn(1);
+
+        adapter().deleteWithAllData(userId);
+
+        var order = inOrder(userJpaRepository);
+        order.verify(userJpaRepository).deleteApplicationsHistory(userId);
+        order.verify(userJpaRepository).deleteProfileHistory(userId);
+        order.verify(userJpaRepository).deleteUserHistory(userId);
+        order.verify(userJpaRepository).deleteUser(userId);
+    }
+
+    @Test
+    @DisplayName("Should fail (and so roll back) when the user row was already gone")
+    void deleteWithAllData_missingUser() {
+        var userId = java.util.UUID.randomUUID();
+        when(userJpaRepository.deleteUser(userId)).thenReturn(0);
+
+        assertThatThrownBy(() -> adapter().deleteWithAllData(userId)).isInstanceOf(IllegalStateException.class);
     }
 }

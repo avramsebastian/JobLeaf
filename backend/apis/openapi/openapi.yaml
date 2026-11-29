@@ -31,6 +31,8 @@ tags:
     description: Job applications of a job seeker.
   - name: EmployerJobApplication
     description: Applications an employer received for the jobs of their company.
+  - name: Account
+    description: The logged-in user's own account.
   - name: Authentication
     description: Authentication endpoints.
   - name: CSRF
@@ -875,6 +877,31 @@ paths:
                 type: string
                 format: binary
         '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '406': {$ref: '#/components/responses/NotAcceptable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/UnexpectedError'}
+
+  /account/jobseeker:
+    delete:
+      tags: [ Account ]
+      operationId: deleteMyAccount
+      summary: Delete the job seeker's account and all their data.
+      description: >-
+        Permanently deletes the logged-in job seeker: the account, the profile with picture and resume, the saved jobs
+        and the applications, including their audit history. Open applications are no longer counted on their jobs.
+        The access token cookie is cleared, so the user is signed out. This can not be undone. Requires
+        ROLE_JOB_SEEKER.
+      parameters: [ ]
+      responses:
+        '200':
+          description: Account deleted; the response clears the access token cookie.
+          content:
+            application/vnd.jobleaf+json;v=1.0:
+              schema:
+                $ref: '#/components/schemas/DeleteAccountResponse'
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -1915,6 +1942,15 @@ components:
           type: string
         updatedAt:
           $ref: '#/components/schemas/DateTime'
+
+    DeleteAccountResponse:
+      type: object
+      additionalProperties: false
+      required: [ message ]
+      properties:
+        message:
+          type: string
+          example: "Your account and all your data were deleted"
 
     ContactStatus:
       type: string

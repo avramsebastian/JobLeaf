@@ -110,6 +110,23 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
     }
 
     /**
+     * The audit history first (it is not linked to the user by a foreign key, so no cascade reaches it), then the
+     * user itself, whose delete cascades to profile, saved jobs and applications.
+     */
+    @Override
+    public void deleteWithAllData(UUID userId) {
+        int applicationsHistory = userJpaRepository.deleteApplicationsHistory(userId);
+        int profileHistory = userJpaRepository.deleteProfileHistory(userId);
+        int userHistory = userJpaRepository.deleteUserHistory(userId);
+        int deleted = userJpaRepository.deleteUser(userId);
+        if (deleted != 1) {
+            throw new IllegalStateException("User " + userId + " disappeared during the deletion");
+        }
+        log.debug("Deleted user {} with {} application, {} profile and {} user audit rows", userId,
+                applicationsHistory, profileHistory, userHistory);
+    }
+
+    /**
      * The services check that the user exists first, so a missing user here means it was deleted in between.
      */
     private JobLeafUserEntity loadUser(UUID userId) {

@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import {
-  getProfile, updateProfile as updateProfileApi, getProfilePictureUrl,
+  getProfile, updateProfile as updateProfileApi, getProfilePictureUrl, deleteAccount,
   checkFile, PICTURE_EXTENSIONS, RESUME_EXTENSIONS
 } from '../services/profileService';
+import ConfirmationModal from '../components/ConfirmationModal';
 
 const Profile = () => {
-  const { user, updateProfile, updateProfileComplete, refreshProfilePicture, isJobSeeker, isLoading: authLoading } = useAuth();
+  const { user, updateProfile, updateProfileComplete, refreshProfilePicture, isJobSeeker, isLoading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -32,6 +33,8 @@ const Profile = () => {
   const [notification, setNotification] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     // Wait for auth to load before checking
@@ -120,6 +123,21 @@ const Profile = () => {
       loadProfile();
     }
   }, [user?.userId, isJobSeeker, navigate, authLoading]);
+
+  // Deletes the account and everything in it, then signs out (the backend already cleared the login cookie;
+  // logout() also clears the session saved in this browser)
+  const handleDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteAccount();
+      await logout();
+      navigate('/', { replace: true });
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      showNotification(error.response?.data?.detail || 'Could not delete your account. Please try again.', 'error');
+      setIsDeleting(false);
+    }
+  };
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
@@ -739,7 +757,35 @@ const Profile = () => {
             </div>
           </div>
         </form>
+
+        {/* Delete account */}
+        <div className="mt-8 bg-white dark:bg-gray-800 rounded-3xl shadow-lg border-2 border-red-200 dark:border-red-900/60 p-8">
+          <h2 className="text-xl font-bold text-red-700 dark:text-red-400 mb-2">Delete account</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            Permanently deletes your account, your profile with picture and resume, your saved jobs and your
+            applications. This can not be undone.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowDeleteModal(true)}
+            disabled={isDeleting}
+            className="px-6 py-3 rounded-xl font-semibold bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isDeleting ? 'Deleting...' : 'Delete my account and data'}
+          </button>
+        </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteAccount}
+        title="Delete your account?"
+        message="Are you sure? Your account, profile, resume, saved jobs and applications will be deleted permanently and you will be signed out. This can not be undone."
+        confirmText="Yes, delete everything"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   );
 };
