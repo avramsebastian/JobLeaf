@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
-import { useAuth } from "../context/AuthContext";
-import { useJobs } from "../context/JobContext";
+import { useTheme } from "../context/useTheme";
+import { useAuth } from "../context/useAuth";
+import { useJobs } from "../context/useJobs";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

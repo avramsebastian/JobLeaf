@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useCompanies } from '../contexts/CompaniesContext'
-import { useJobsData } from '../contexts/JobsDataContext'
+import { useCompanies } from '../contexts/useCompanies'
+import { useJobsData } from '../contexts/useJobsData'
 
 const Companies = () => {
   const { companies, loading, error, refetch } = useCompanies()
@@ -15,10 +15,9 @@ const Companies = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const companiesPerPage = 12
 
-  // Get unique industries, sizes, and locations for filters
+  // Get unique industries and sizes for the filters
   const industries = [...new Set(companies.map(company => company.industry))].sort()
   const sizes = [...new Set(companies.map(company => company.size))].sort()
-  const locations = [...new Set(companies.flatMap(company => company.locations))].sort()
 
   // Enhanced companies with job counts
   const enhancedCompanies = useMemo(() => {

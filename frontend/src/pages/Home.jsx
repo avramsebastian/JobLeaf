@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import Hero from '../components/Hero'
 import JobsSection from '../components/JobsSection'
 import CompaniesSection from '../components/CompaniesSection'

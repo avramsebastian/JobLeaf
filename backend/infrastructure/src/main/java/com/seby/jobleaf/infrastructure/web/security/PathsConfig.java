@@ -78,6 +78,7 @@ public class PathsConfig {
     public List<String> infrastructurePaths() {
         return List.of(
                 "/actuator/health/**",
+                "/actuator/info",
                 "/actuator/prometheus",
                 "/error"
         );

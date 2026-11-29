@@ -1,15 +1,6 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { useCompanies } from './CompaniesContext';
-
-const JobsDataContext = createContext();
-
-export const useJobsData = () => {
-  const context = useContext(JobsDataContext);
-  if (!context) {
-    throw new Error('useJobsData must be used within a JobsDataProvider');
-  }
-  return context;
-};
+import { useState, useEffect } from 'react';
+import { JobsDataContext } from './useJobsData';
+import { useCompanies } from './useCompanies';
 
 /**
  * Jobs are nested inside companies in the API response, so this context does not call the API itself:

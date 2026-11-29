@@ -1,4 +1,4 @@
-import httpClient, { withApiVersion } from "../config/httpClient";
+import httpClient from "../config/httpClient";
 import { API_ENDPOINTS } from "../config/api";
 
 /**

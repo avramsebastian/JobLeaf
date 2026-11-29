@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useCompanies } from '../contexts/CompaniesContext'
-import { useJobsData } from '../contexts/JobsDataContext'
+import { useCompanies } from '../contexts/useCompanies'
+import { useJobsData } from '../contexts/useJobsData'
 
 const CompaniesSection = () => {
   const { companies, loading } = useCompanies()

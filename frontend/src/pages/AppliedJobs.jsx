@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useJobs } from '../context/JobContext';
-import { useAuth } from '../context/AuthContext';
-import { useCompanies } from '../contexts/CompaniesContext';
+import { useJobs } from '../context/useJobs';
+import { useAuth } from '../context/useAuth';
+import { useCompanies } from '../contexts/useCompanies';
 import ConfirmationModal from '../components/ConfirmationModal';
 
 const AppliedJobs = () => {
   const { appliedJobs, withdrawApplication } = useJobs();
-  const { user, isJobSeeker, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isJobSeeker, isAuthenticated, isLoading: authLoading } = useAuth();
   // Jobs only carry the companyId; name and logo come from the (cached) company list
   const { getCompanyById } = useCompanies();
   const [notification, setNotification] = useState(null);

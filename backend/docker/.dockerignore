@@ -8,5 +8,3 @@
 # Build outputs
 ../apis/target/classes
 !infrastructure/target/*.jar
-
-../postman-collections/

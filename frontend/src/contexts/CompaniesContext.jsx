@@ -1,18 +1,9 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { CompaniesContext } from './useCompanies'
 import { fetchCompanies } from '../services/companyService'
-
-const CompaniesContext = createContext()
 
 // Cache duration in milliseconds (5 minutes)
 const CACHE_DURATION = 5 * 60 * 1000
-
-export const useCompanies = () => {
-  const context = useContext(CompaniesContext)
-  if (!context) {
-    throw new Error('useCompanies must be used within a CompaniesProvider')
-  }
-  return context
-}
 
 export const CompaniesProvider = ({ children }) => {
   const [companies, setCompanies] = useState([])

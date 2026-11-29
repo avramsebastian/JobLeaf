@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useJobsData } from '../contexts/JobsDataContext';
+import { useAuth } from '../context/useAuth';
+import { useJobsData } from '../contexts/useJobsData';
 import * as jobApplicationService from '../services/jobApplicationService';
 
 // Backend statuses (ApplicationStatus) and how they are shown. WITHDRAWN applications are not sent to the employer.

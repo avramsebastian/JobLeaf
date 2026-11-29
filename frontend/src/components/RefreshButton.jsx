@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useJobsData } from '../contexts/JobsDataContext';
-import { useCompanies } from '../contexts/CompaniesContext';
+import { useJobsData } from '../contexts/useJobsData';
+import { useCompanies } from '../contexts/useCompanies';
 
 const RefreshButton = ({ showLabel = true, className = '' }) => {
   const { getCacheAge: getJobsCacheAge, loading: jobsLoading } = useJobsData();

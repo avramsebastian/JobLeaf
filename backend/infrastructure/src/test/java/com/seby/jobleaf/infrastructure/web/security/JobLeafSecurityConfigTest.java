@@ -28,9 +28,9 @@ class JobLeafSecurityConfigTest {
     }
 
     @Test
-    @DisplayName("Should keep health checks, Prometheus and the error page reachable without authentication")
+    @DisplayName("Should keep health checks, app info, Prometheus and the error page reachable without authentication")
     void infrastructurePaths_includeOperationalEndpoints() {
         assertThat(new PathsConfig().infrastructurePaths())
-                .containsExactlyInAnyOrder("/actuator/health/**", "/actuator/prometheus", "/error");
+                .containsExactlyInAnyOrder("/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/error");
     }
 }

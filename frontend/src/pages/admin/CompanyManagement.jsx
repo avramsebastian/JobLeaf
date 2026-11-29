@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { useCompanies } from '../../contexts/CompaniesContext';
+import { useCompanies } from '../../contexts/useCompanies';
 import httpClient from '../../config/httpClient';
 import { API_ENDPOINTS } from '../../config/api';
 

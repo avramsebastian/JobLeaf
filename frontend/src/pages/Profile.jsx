@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { useNavigate } from 'react-router-dom';
 import {
   getProfile, updateProfile as updateProfileApi, getProfilePictureUrl, deleteAccount,
@@ -8,7 +8,7 @@ import {
 import ConfirmationModal from '../components/ConfirmationModal';
 
 const Profile = () => {
-  const { user, updateProfile, updateProfileComplete, refreshProfilePicture, isJobSeeker, isLoading: authLoading, logout } = useAuth();
+  const { user, updateProfileComplete, refreshProfilePicture, isJobSeeker, isLoading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -29,12 +29,18 @@ const Profile = () => {
 
   const [profilePictureFile, setProfilePictureFile] = useState(null);
   const [resumeFile, setResumeFile] = useState(null);
-  const [skillInput, setSkillInput] = useState('');
   const [notification, setNotification] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Plain values instead of the user object: the effect below reloads the profile only when one of them changes,
+  // not every time the user object is replaced (e.g. after saving the profile)
+  const userId = user?.userId;
+  const userName = user?.name || '';
+  const userEmail = user?.email || '';
+  const userPhone = user?.mobileNumber || '';
 
   useEffect(() => {
     // Wait for auth to load before checking
@@ -59,9 +65,9 @@ const Profile = () => {
           }
 
           const loadedFormData = {
-            name: user?.name || '',
-            email: user?.email || '',
-            phone: user?.mobileNumber || '',
+            name: userName,
+            email: userEmail,
+            phone: userPhone,
             title: profileData.jobTitle || '',
             location: profileData.location || '',
             bio: profileData.professionalBio || '',
@@ -79,9 +85,9 @@ const Profile = () => {
           // No profile yet, use user basic data
           console.log('[Profile] No profile data found, using basic user data');
           const emptyFormData = {
-            name: user?.name || '',
-            email: user?.email || '',
-            phone: user?.mobileNumber || '',
+            name: userName,
+            email: userEmail,
+            phone: userPhone,
             title: '',
             location: '',
             bio: '',
@@ -99,11 +105,11 @@ const Profile = () => {
       } catch (error) {
         console.error('Error loading profile:', error);
         // Initialize with user data if profile load fails
-        if (user) {
+        if (userId) {
           setFormData({
-            name: user.name || '',
-            email: user.email || '',
-            phone: user.mobileNumber || '',
+            name: userName,
+            email: userEmail,
+            phone: userPhone,
             title: '',
             location: '',
             bio: '',
@@ -119,10 +125,10 @@ const Profile = () => {
       }
     };
 
-    if (user) {
+    if (userId) {
       loadProfile();
     }
-  }, [user?.userId, isJobSeeker, navigate, authLoading]);
+  }, [userId, userName, userEmail, userPhone, isJobSeeker, navigate, authLoading]);
 
   // Deletes the account and everything in it, then signs out (the backend already cleared the login cookie;
   // logout() also clears the session saved in this browser)
@@ -182,83 +188,6 @@ const Profile = () => {
       };
       reader.readAsDataURL(file);
     }
-  };
-
-  const addSkill = () => {
-    if (skillInput.trim() && !formData.skills.includes(skillInput.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        skills: [...prev.skills, skillInput.trim()]
-      }));
-      setSkillInput('');
-    }
-  };
-
-  const removeSkill = (skillToRemove) => {
-    setFormData(prev => ({
-      ...prev,
-      skills: prev.skills.filter(skill => skill !== skillToRemove)
-    }));
-  };
-
-  const addEducation = () => {
-    setFormData(prev => ({
-      ...prev,
-      education: [...prev.education, {
-        id: Date.now(),
-        degree: '',
-        institution: '',
-        year: '',
-        description: ''
-      }]
-    }));
-  };
-
-  const updateEducation = (id, field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      education: prev.education.map(edu => 
-        edu.id === id ? { ...edu, [field]: value } : edu
-      )
-    }));
-  };
-
-  const removeEducation = (id) => {
-    setFormData(prev => ({
-      ...prev,
-      education: prev.education.filter(edu => edu.id !== id)
-    }));
-  };
-
-  const addWorkHistory = () => {
-    setFormData(prev => ({
-      ...prev,
-      workHistory: [...prev.workHistory, {
-        id: Date.now(),
-        company: '',
-        position: '',
-        startDate: '',
-        endDate: '',
-        description: '',
-        current: false
-      }]
-    }));
-  };
-
-  const updateWorkHistory = (id, field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      workHistory: prev.workHistory.map(work => 
-        work.id === id ? { ...work, [field]: value } : work
-      )
-    }));
-  };
-
-  const removeWorkHistory = (id) => {
-    setFormData(prev => ({
-      ...prev,
-      workHistory: prev.workHistory.filter(work => work.id !== id)
-    }));
   };
 
   const validateProfile = () => {
