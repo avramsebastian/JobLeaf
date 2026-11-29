@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Checks email + password against JobLeaf's own {@code users} table, without Spring Security's
@@ -35,7 +36,8 @@ public class JobLeafEmailPwdAuthenticationProvider implements AuthenticationProv
                                                  PasswordEncoder passwordEncoder) {
         this.userJpaRepository = userJpaRepository;
         this.passwordEncoder = passwordEncoder;
-        this.dummyPasswordHash = passwordEncoder.encode("timing-attack-protection-dummy-password");
+        // A fresh random value on every start: nobody knows it, so it can never be "the" password of anything
+        this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     /**

@@ -2,7 +2,9 @@ package com.seby.jobleaf.domain.model.profile;
 
 import com.seby.jobleaf.domain.exceptions.domain.DomainValidationException;
 
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * One file of a profile: its (cleaned) name, its detected type and, when loaded, its content.
@@ -80,5 +82,31 @@ public record ProfileFile(String name, ProfileFileType type, byte[] content) {
     private static String extension(String name) {
         int dot = name.lastIndexOf('.');
         return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
+    }
+
+    /*
+     * A record compares its fields with equals(), and for an array that only checks whether it is the very same
+     * array object, not whether the bytes are the same. These three methods look at the content instead.
+     */
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof ProfileFile file
+                && Objects.equals(name, file.name)
+                && type == file.type
+                && Arrays.equals(content, file.content);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * Objects.hash(name, type) + Arrays.hashCode(content);
+    }
+
+    /**
+     * Only the size of the content: printing megabytes of bytes into a log would be useless and slow.
+     */
+    @Override
+    public String toString() {
+        return "ProfileFile[name=" + name + ", type=" + type + ", size=" + size() + "]";
     }
 }
