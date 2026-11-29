@@ -31,6 +31,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.MDC;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -252,5 +254,33 @@ class GlobalExceptionHandlerTest {
         // Then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
         assertThat(problemOf(response).getType()).isEqualTo(URI.create("https://jobleaf.local/problems/method-not-allowed"));
+    }
+
+    @Test
+    @DisplayName("Should add the current trace id to the problem, so a reported error can be found in the logs")
+    void problem_containsTraceId() {
+        MDC.put("traceId", "63f8e5ed75b323c150773cd9b6a40438");
+        try {
+            ResponseEntity<ProblemDetail> response = handler.handleResourceNotFound(
+                    new CompanyNotFoundException("Company with id 42 not found"), request);
+            ResponseEntity<ProblemDetail> serverError = handler.handleUnexpected(new IllegalStateException("boom"),
+                    request);
+
+            assertThat(problemOf(response).getProperties()).containsEntry("traceId", "63f8e5ed75b323c150773cd9b6a40438");
+            assertThat(problemOf(serverError).getProperties()).containsEntry("traceId", "63f8e5ed75b323c150773cd9b6a40438");
+        } finally {
+            MDC.remove("traceId");
+        }
+    }
+
+    @Test
+    @DisplayName("Should leave the trace id out when there is no trace")
+    void problem_withoutTrace() {
+        ResponseEntity<ProblemDetail> response = handler.handleResourceNotFound(
+                new CompanyNotFoundException("Company with id 42 not found"), request);
+
+        // getProperties() is null when no extra property was set at all
+        Map<String, Object> properties = problemOf(response).getProperties();
+        assertThat(properties == null ? Map.of() : properties).doesNotContainKey("traceId");
     }
 }

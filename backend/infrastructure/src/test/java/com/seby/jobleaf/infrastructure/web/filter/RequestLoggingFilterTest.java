@@ -80,6 +80,20 @@ class RequestLoggingFilterTest {
     }
 
     @Test
+    @DisplayName("Should not log the browser's favicon request")
+    void shouldBypassLoggingForFavicon() throws ServletException, IOException {
+        // Given
+        when(request.getRequestURI()).thenReturn("/favicon.ico");
+
+        // When
+        filter.doFilter(request, response, filterChain);
+
+        // Then: passed on, but never measured or logged (the method is only read for the log line)
+        verify(filterChain).doFilter(request, response);
+        verify(request, never()).getMethod();
+    }
+
+    @Test
     @DisplayName("Should log completion even when filter chain throws an exception")
     void shouldLogCompletionWhenFilterChainThrows() throws ServletException, IOException {
         // Given

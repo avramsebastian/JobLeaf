@@ -158,8 +158,6 @@
                     <execution>
                         <goals>
                             <goal>repackage</goal>
-                            <!-- Writes META-INF/build-info.properties (name, version, build time), shown by /actuator/info -->
-                            <goal>build-info</goal>
                         </goals>
                     </execution>
                 </executions>

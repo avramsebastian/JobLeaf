@@ -2067,6 +2067,18 @@ components:
             type: string
           example:
             email: "must be a well-formed email address"
+        retryAfterSeconds:
+          type: integer
+          format: int64
+          description: Seconds to wait before trying again. Only present for 429 Too Many Requests.
+        traceId:
+          type: string
+          maxLength: 64
+          pattern: '^[0-9a-f]+$'
+          description: >-
+            Id of the request's trace. The same id is in the server logs and in Grafana Tempo, so a reported error
+            can be found there. Present whenever tracing is active.
+          example: "63f8e5ed75b323c150773cd9b6a40438"
 
   responses:
     BadRequest:

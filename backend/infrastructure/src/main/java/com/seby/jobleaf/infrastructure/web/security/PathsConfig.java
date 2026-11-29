@@ -80,7 +80,9 @@ public class PathsConfig {
                 "/actuator/health/**",
                 "/actuator/info",
                 "/actuator/prometheus",
-                "/error"
+                "/error",
+                // Browsers ask every site for its icon; FaviconController answers 204 (without this rule: 401)
+                "/favicon.ico"
         );
     }
 }
