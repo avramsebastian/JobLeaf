@@ -74,6 +74,16 @@
   }
 }
 
+/* Carousel progress bar: grows from empty to full while a slide is shown */
+@keyframes carouselProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -139,7 +149,26 @@ button:hover, .btn:hover {
 
 /* Staggered animation delays */
 .animate-fadeInUp {
-  animation: fadeInUp 0.8s ease-out forwards;
+  /* both: invisible during an animation-delay too, not shown first and then faded in */
+  animation: fadeInUp 0.8s ease-out both;
+}
+
+.animate-carousel-progress {
+  animation-name: carouselProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  transform-origin: left;
+}
+
+/* Visitors who asked their system for less motion see everything in place, without the entrance animations */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeInUp,
+  .animate-slideInLeft,
+  .animate-slideInRight,
+  .animate-scaleIn,
+  .animate-float {
+    animation: none;
+  }
 }
 
 .animate-slideInLeft {

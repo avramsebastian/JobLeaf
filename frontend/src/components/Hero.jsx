@@ -39,13 +39,14 @@ const Hero = () => {
       <div className="relative z-10 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <div className="mb-8">
+            {/* Entrance animation: badge, title, text and search box fade in one after the other */}
+            <div className="mb-8 animate-fadeInUp">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-primary-100 to-purple-100 dark:from-primary-900/30 dark:to-purple-900/30 text-primary-700 dark:text-primary-300 text-sm font-semibold mb-6 backdrop-blur-sm border border-primary-200/50 dark:border-primary-700/50">
                 🚀 Join 50,000+ professionals finding their dream jobs
               </div>
             </div>
 
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-gray-900 dark:text-white mb-8 leading-tight">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-gray-900 dark:text-white mb-8 leading-tight animate-fadeInUp" style={{ animationDelay: "150ms" }}>
               Find Your{" "}
               <span className="relative inline-block">
                 <span className="bg-gradient-to-r from-primary-600 via-purple-600 to-blue-600 bg-clip-text text-transparent animate-pulse">
@@ -59,14 +60,14 @@ const Hero = () => {
               </span>
             </h1>
 
-            <p className="text-xl  text-gray-600 dark:text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed font-medium">
+            <p className="text-xl  text-gray-600 dark:text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed font-medium animate-fadeInUp" style={{ animationDelay: "300ms" }}>
               Discover thousands of job opportunities with all the information
               you need.
               <br className="hidden md:block" />
               Find your next career opportunity and apply with confidence.
             </p>
 
-            <div className="max-w-5xl mx-auto mb-16">
+            <div className="max-w-5xl mx-auto mb-16 animate-fadeInUp" style={{ animationDelay: "450ms" }}>
               <div className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary-600 via-purple-600 to-blue-600 rounded-3xl blur-2xl opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
                 <div className="relative backdrop-blur-xl bg-white/90 dark:bg-gray-800/90 rounded-3xl shadow-2xl border border-white/20 dark:border-gray-700/20 p-8">

@@ -3,6 +3,7 @@ import { useAuth } from '../context/useAuth'
 import Hero from '../components/Hero'
 import JobsSection from '../components/JobsSection'
 import CompaniesSection from '../components/CompaniesSection'
+import CompanyCarousel from '../components/CompanyCarousel'
 
 const Home = () => {
   const { user, isJobSeeker } = useAuth()
@@ -46,6 +47,7 @@ const Home = () => {
         </div>
       )}
       
+      <CompanyCarousel />
       <JobsSection />
       <CompaniesSection />
     </>
