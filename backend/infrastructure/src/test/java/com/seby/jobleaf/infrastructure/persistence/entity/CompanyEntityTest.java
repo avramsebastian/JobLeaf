@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,7 +34,7 @@ class CompanyEntityTest {
         entity.setIndustry("Technology");
         entity.setSize("Enterprise");
         entity.setRating(4.9);
-        entity.setLocations("New York, London");
+        entity.setLocations(List.of("New York", "London"));
         entity.setFounded(2005);
         entity.setDescription("A premier global tech company.");
         entity.setEmployees(25000);
@@ -50,7 +51,7 @@ class CompanyEntityTest {
         assertThat(entity.getIndustry()).isEqualTo("Technology");
         assertThat(entity.getSize()).isEqualTo("Enterprise");
         assertThat(entity.getRating()).isEqualTo(4.9);
-        assertThat(entity.getLocations()).isEqualTo("New York, London");
+        assertThat(entity.getLocations()).containsExactly("New York", "London");
         assertThat(entity.getFounded()).isEqualTo(2005);
         assertThat(entity.getDescription()).isEqualTo("A premier global tech company.");
         assertThat(entity.getEmployees()).isEqualTo(25000);
@@ -66,7 +67,7 @@ class CompanyEntityTest {
         String industry = "Software";
         String size = "Medium";
         Double rating = 4.2;
-        String locations = "Berlin, Bucharest";
+        List<String> locations = List.of("Berlin", "Bucharest");
         int founded = 2018;
         String description = "Fast-growing startup";
         Integer employees = 120;

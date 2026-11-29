@@ -1,6 +1,7 @@
 package com.seby.jobleaf.infrastructure.persistence.mapper;
 
 import com.seby.jobleaf.domain.model.company.Company;
+import com.seby.jobleaf.domain.model.company.CompanyDetails;
 import com.seby.jobleaf.infrastructure.persistence.entity.CompanyEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -28,7 +29,7 @@ public class CompanyPersistenceMapper {
                 entity.getIndustry(),
                 entity.getSize(),
                 entity.getRating(),
-                entity.getLocations(),
+                String.join(",", entity.getLocations()),
                 entity.getFounded(),
                 entity.getDescription(),
                 entity.getEmployees(),
@@ -56,7 +57,7 @@ public class CompanyPersistenceMapper {
                 entity.getIndustry(),
                 entity.getSize(),
                 entity.getRating(),
-                entity.getLocations(),
+                String.join(",", entity.getLocations()),
                 entity.getFounded(),
                 entity.getDescription(),
                 entity.getEmployees(),
@@ -78,7 +79,10 @@ public class CompanyPersistenceMapper {
         entity.setIndustry(company.industry());
         entity.setSize(company.size());
         entity.setRating(company.rating());
-        entity.setLocations(company.locations());
+        // "Sydney, London" -> one row each. Changing the managed list (not replacing it) lets Hibernate update
+        // only the rows that changed
+        entity.getLocations().clear();
+        entity.getLocations().addAll(CompanyDetails.splitLocations(company.locations()));
         entity.setFounded(company.founded());
         entity.setDescription(company.description());
         entity.setEmployees(company.employees());

@@ -4,6 +4,8 @@ import com.seby.jobleaf.domain.exceptions.domain.DomainValidationException;
 
 import java.time.Year;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
 
 import static com.seby.jobleaf.domain.util.TextUtility.normalizeNullableText;
 
@@ -26,6 +28,8 @@ public record CompanyDetails(
 ) {
 
     public static final int MIN_FOUNDED = 1900;
+    /** Same as the company_locations.location column. */
+    public static final int MAX_LOCATION_LENGTH = 100;
     public static final double MAX_RATING = 5.0;
     /** A new company has no reviews yet. */
     public static final double DEFAULT_RATING = 0.0;
@@ -36,6 +40,15 @@ public record CompanyDetails(
         industry = requireText(industry, "industry", "Industry");
         size = requireText(size, "size", "Size");
         locations = requireText(locations, "locations", "Locations");
+        // Each location is stored as its own row, so each one has to be a real, not too long value
+        List<String> locationList = splitLocations(locations);
+        if (locationList.isEmpty()) {
+            throw DomainValidationException.invalidField("locations", "Locations can not be empty");
+        }
+        if (locationList.stream().anyMatch(location -> location.length() > MAX_LOCATION_LENGTH)) {
+            throw DomainValidationException.invalidField("locations",
+                    "Each location must be at most " + MAX_LOCATION_LENGTH + " characters");
+        }
         description = requireText(description, "description", "Description");
         website = requireText(website, "website", "Website");
 
@@ -57,6 +70,19 @@ public record CompanyDetails(
             throw DomainValidationException.invalidField("employees",
                     "Employees must be greater than or equal to 1");
         }
+    }
+
+    /**
+     * The locations one by one: "Sydney, London" becomes [Sydney, London]. Empty entries ("a,,b") are left out.
+     */
+    public static List<String> splitLocations(String locations) {
+        if (locations == null) {
+            return List.of();
+        }
+        return Arrays.stream(locations.split(","))
+                .map(String::trim)
+                .filter(location -> !location.isEmpty())
+                .toList();
     }
 
     private static String requireText(String value, String field, String label) {

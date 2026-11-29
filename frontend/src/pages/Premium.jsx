@@ -66,6 +66,19 @@ const Premium = () => {
               ))}
             </ul>
 
+            {/* Payments run in Stripe's test mode: real cards are refused and nothing is ever charged */}
+            <div role="note" className="mb-6 p-4 rounded-xl border-2 border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 text-left text-sm text-amber-900 dark:text-amber-200">
+              <p className="font-bold mb-1">⚠️ Test mode: do not enter real card details</p>
+              <p className="mb-2">
+                This is a student project. Payments run in Stripe&apos;s test mode, no real money is charged and real
+                cards will not work.
+              </p>
+              <p>
+                To try it, use the test card <span className="font-mono font-semibold whitespace-nowrap">4242 4242 4242 4242</span>,
+                any future date (e.g. <span className="font-mono">12/34</span>) and any CVC (e.g. <span className="font-mono">123</span>).
+              </p>
+            </div>
+
             {canceled && (
               <p className="mb-4 p-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm">
                 The payment was canceled, nothing was charged.

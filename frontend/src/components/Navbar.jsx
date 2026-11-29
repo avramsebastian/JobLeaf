@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/useTheme";
 import { useAuth } from "../context/useAuth";
@@ -8,6 +8,31 @@ import PremiumBadge from "./PremiumBadge";
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  // The profile button and its menu: a click anywhere outside them closes the menu
+  const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showUserMenu) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowUserMenu(false);
+    };
+
+    // Listening only while the menu is open; the cleanup removes the listeners when it closes
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("touchstart", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("touchstart", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showUserMenu]);
   const { theme, toggleTheme } = useTheme();
   // profilePictureUrl: the job seeker's picture (null for other roles or without picture → the initial is shown)
   const { user, profilePictureUrl, logout, isAuthenticated, isEmployer, isJobSeeker, isAdmin } = useAuth();
@@ -116,7 +141,7 @@ const Navbar = () => {
               </button>
 
               {isAuthenticated ? (
-                <div className="relative">
+                <div className="relative" ref={userMenuRef}>
                   <button
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     className="flex items-center space-x-3 px-4 py-2 bg-gradient-to-r from-primary-50 to-purple-50 dark:from-primary-900/20 dark:to-purple-900/20 rounded-xl hover:from-primary-100 hover:to-purple-100 dark:hover:from-primary-800/30 dark:hover:to-purple-800/30 transition-all duration-300"

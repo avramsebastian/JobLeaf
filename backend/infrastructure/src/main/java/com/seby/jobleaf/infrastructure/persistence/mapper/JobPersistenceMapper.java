@@ -5,6 +5,9 @@ import com.seby.jobleaf.infrastructure.persistence.entity.CompanyEntity;
 import com.seby.jobleaf.infrastructure.persistence.entity.JobEntity;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
 public class JobPersistenceMapper {
 
@@ -27,8 +30,9 @@ public class JobPersistenceMapper {
                 entity.getSalaryCurrency(),
                 entity.getSalaryPeriod(),
                 entity.getDescription(),
-                entity.getRequirements(),
-                entity.getBenefits(),
+                // Copies: the domain must not hold Hibernate's lazy collections
+                List.copyOf(entity.getRequirements()),
+                List.copyOf(entity.getBenefits()),
                 entity.getPostedDate(),
                 entity.getApplicationDeadline(),
                 entity.getApplicationsCount(),
@@ -66,8 +70,8 @@ public class JobPersistenceMapper {
         entity.setSalaryCurrency(job.salaryCurrency());
         entity.setSalaryPeriod(job.salaryPeriod());
         entity.setDescription(job.description());
-        entity.setRequirements(job.requirements());
-        entity.setBenefits(job.benefits());
+        entity.setRequirements(job.requirements() == null ? new ArrayList<>() : new ArrayList<>(job.requirements()));
+        entity.setBenefits(job.benefits() == null ? new ArrayList<>() : new ArrayList<>(job.benefits()));
         entity.setPostedDate(job.postedDate());
         entity.setApplicationDeadline(job.applicationDeadline());
         entity.setApplicationsCount(job.applicationsCount());

@@ -1,23 +1,26 @@
 package com.seby.jobleaf.infrastructure.persistence.entity;
 
-import com.seby.jobleaf.infrastructure.persistence.converter.StringListJsonConverter;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -70,13 +73,26 @@ public class JobEntity extends BaseEntity {
     @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
 
-    @Convert(converter = StringListJsonConverter.class)
-    @Column(name = "requirements", columnDefinition = "TEXT")
-    private List<String> requirements;
+    /**
+     * One row per requirement in {@code job_requirements}, one per benefit in {@code job_benefits} (normal form:
+     * no lists inside a column). {@code position} keeps the order. Not audited (see CompanyEntity.locations).
+     * {@code @BatchSize}: the public company list loads all jobs, so their lists are read 100 jobs per query.
+     */
+    @NotAudited
+    @ElementCollection
+    @CollectionTable(name = "job_requirements", joinColumns = @JoinColumn(name = "job_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "requirement", nullable = false)
+    @BatchSize(size = 100)
+    private List<String> requirements = new ArrayList<>();
 
-    @Convert(converter = StringListJsonConverter.class)
-    @Column(name = "benefits", columnDefinition = "TEXT")
-    private List<String> benefits;
+    @NotAudited
+    @ElementCollection
+    @CollectionTable(name = "job_benefits", joinColumns = @JoinColumn(name = "job_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "benefit", nullable = false)
+    @BatchSize(size = 100)
+    private List<String> benefits = new ArrayList<>();
 
     @Column(name = "posted_date", nullable = false)
     private Instant postedDate;
