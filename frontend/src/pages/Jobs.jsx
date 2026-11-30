@@ -392,7 +392,7 @@ const Jobs = () => {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between">
                 <div className="flex-1">
                   <div className="flex items-start space-x-4 mb-4">
-                    <div className="p-3 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl w-16 h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <div className="p-3 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl w-16 h-16 shrink-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                       <img
                         src={job.companyLogo}
                         alt={`${job.company} logo`}

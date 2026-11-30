@@ -37,6 +37,28 @@ const Navbar = () => {
   // profilePictureUrl: the job seeker's picture (null for other roles or without picture → the initial is shown)
   const { user, profilePictureUrl, logout, isAuthenticated, isEmployer, isJobSeeker, isAdmin } = useAuth();
   const { totalAppliedJobs, totalSavedJobs, totalPostedJobs } = useJobs();
+
+  // Account pages for the mobile menu, by role (the desktop shows them in the profile dropdown)
+  const mobileAccountLinks = isJobSeeker
+    ? [
+        { to: "/profile", label: "My Profile" },
+        { to: "/applied-jobs", label: `Applied Jobs${totalAppliedJobs > 0 ? ` (${totalAppliedJobs})` : ""}` },
+        { to: "/saved-jobs", label: `Saved Jobs${totalSavedJobs > 0 ? ` (${totalSavedJobs})` : ""}` },
+        ...(user?.premium ? [] : [{ to: "/premium", label: "Upgrade to Premium", premium: true }]),
+      ]
+    : isEmployer
+      ? [
+          { to: "/post-job", label: "Post a Job" },
+          { to: "/employer/jobs", label: "My Jobs" },
+        ]
+      : isAdmin
+        ? [
+            { to: "/admin", label: "Admin Dashboard" },
+            { to: "/admin/companies", label: "Companies" },
+            { to: "/admin/employers", label: "Employers" },
+            { to: "/admin/contact-messages", label: "Contact Messages" },
+          ]
+        : [];
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -518,6 +540,26 @@ const Navbar = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* The same account pages as the desktop dropdown, which is hidden on small screens */}
+                  <div className="mt-2 space-y-1">
+                    {mobileAccountLinks.map(({ to, label, premium }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        onClick={() => setIsMenuOpen(false)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-base font-medium transition-colors ${
+                          premium
+                            ? "text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                        }`}
+                      >
+                        {premium && <PremiumBadge />}
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
+
                   <button
                     onClick={() => {
                       logout();
