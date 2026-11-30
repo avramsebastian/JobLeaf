@@ -132,11 +132,12 @@ const CompanyDetail = () => {
             </div>
           </nav>
 
-          <div className="bg-white dark:bg-gray-800 backdrop-blur-xl rounded-3xl shadow-2xl border-2 border-gray-200 dark:border-gray-700 p-8">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between mb-8">
+          <div className="bg-white dark:bg-gray-800 backdrop-blur-xl rounded-3xl shadow-2xl border-2 border-gray-200 dark:border-gray-700 p-5 sm:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-8">
               <div className="flex-1">
-                <div className="flex items-center space-x-6 mb-6">
-                  <div className="p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-3xl w-32 h-32 flex items-center justify-center">
+                {/* Phones: logo above the text; wider screens: side by side. shrink-0 keeps the logo from being squeezed */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-6">
+                  <div className="p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-3xl w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center">
                     <img
                       src={company.logo}
                       alt={`${company.name} logo`}
@@ -150,14 +151,14 @@ const CompanyDetail = () => {
                       {company.name.charAt(0)}
                     </div>
                   </div>
-                  <div>
-                    <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-2">
+                  <div className="min-w-0">
+                    <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-2 break-words">
                       {company.name}
                     </h1>
                     <p className="text-xl text-primary-600 dark:text-primary-400 font-semibold mb-4">
                       {company.industry}
                     </p>
-                    <div className="flex items-center space-x-6 mb-4">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
                       <div className="flex items-center">
                         <div className="flex mr-2">
                           {renderStars(company.rating)}
@@ -209,7 +210,8 @@ const CompanyDetail = () => {
         {/* Navigation Tabs */}
         <div className="mb-8">
           <div className="bg-white dark:bg-gray-800 backdrop-blur-xl rounded-2xl shadow-lg border-2 border-gray-200 dark:border-gray-700 p-2">
-            <nav className="flex space-x-2">
+            {/* Phones: two rows of two tabs; wider screens: one row */}
+            <nav className="grid grid-cols-2 gap-2 sm:flex">
               {[
                 { id: 'overview', label: 'Overview', icon: '🏢' },
                 { id: 'jobs', label: `Jobs (${companyJobs.length})`, icon: '💼' },
@@ -219,7 +221,7 @@ const CompanyDetail = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${activeTab === tab.id
+                  className={`flex items-center justify-center space-x-2 px-3 sm:px-6 py-3 rounded-xl font-semibold whitespace-nowrap transition-all duration-200 ${activeTab === tab.id
                     ? 'bg-primary-600 text-white shadow-lg'
                     : 'text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                     }`}
@@ -302,12 +304,12 @@ const CompanyDetail = () => {
                       <Link
                         key={job.id}
                         to={`/jobs/${job.id}`}
-                        className="block p-6 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-800/50 rounded-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
+                        className="block p-4 sm:p-6 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-800/50 rounded-2xl hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
                       >
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
+                        <div className="flex justify-between items-start gap-4">
+                          <div className="flex-1 min-w-0">
                             <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{job.title}</h3>
-                            <div className="flex items-center text-gray-600 dark:text-gray-400 space-x-4 mb-3">
+                            <div className="flex flex-wrap items-center text-gray-600 dark:text-gray-400 gap-x-4 gap-y-1 mb-3">
                               <span className="flex items-center">
                                 <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -346,7 +348,7 @@ const CompanyDetail = () => {
 
                   {/* Job Pagination */}
                   {totalJobPages > 1 && (
-                    <div className="flex justify-center items-center mt-8 space-x-2">
+                    <div className="flex flex-wrap justify-center items-center mt-8 gap-2">
                       <button
                         onClick={() => setCurrentJobPage(Math.max(1, currentJobPage - 1))}
                         disabled={currentJobPage === 1}
