@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { AuthContext } from './useAuth';
 import httpClient from '../config/httpClient';
 import { API_ENDPOINTS } from '../config/api';
 import { clearSession, getExpiresAt, isSessionExpired, saveSession } from '../utils/authSession';
@@ -7,16 +8,6 @@ import { getProfile, getProfilePictureUrl } from '../services/profileService';
 
 // Turnstile token from the 'Verify you are human' box; the backend CaptchaFilter checks it on login and register
 const CAPTCHA_HEADER = 'X-Captcha-Token';
-
-const AuthContext = createContext();
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -306,6 +297,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // After the backend confirmed the Stripe payment: show the golden check right away (and after a reload, since the
+  // user is saved in localStorage). A function of the previous user, so the callback never changes.
+  const markPremium = useCallback(() => {
+    setUser(previous => (previous ? { ...previous, premium: true } : previous));
+  }, []);
+
   const logout = async () => {
     setUser(null);
     clearSession();
@@ -365,6 +362,7 @@ export const AuthProvider = ({ children }) => {
     register,
     updateProfile,
     updateProfileComplete,
+    markPremium,
     logout,
     isAuthenticated: !!user,
     isEmployer: user?.role === 'ROLE_EMPLOYER',

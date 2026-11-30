@@ -42,6 +42,11 @@ export const API_ENDPOINTS = {
   // and the two files on their own, so the profile details never carry megabytes
   PROFILE: "/profile/jobseeker",
   UPDATE_PROFILE: "/profile/jobseeker",
+  // Job seeker only: delete the own account with all data (DELETE); the response also clears the login cookie
+  DELETE_ACCOUNT: "/account/jobseeker",
+  // Job seeker only: Premium with Stripe Checkout. POST checkout -> {checkoutUrl}; POST confirm {sessionId} -> user
+  PREMIUM_CHECKOUT: "/payments/premium/checkout/jobseeker",
+  PREMIUM_CONFIRM: "/payments/premium/confirm/jobseeker",
   PROFILE_PICTURE: "/profile/picture/jobseeker",
   PROFILE_RESUME: "/profile/resume/jobseeker",
 

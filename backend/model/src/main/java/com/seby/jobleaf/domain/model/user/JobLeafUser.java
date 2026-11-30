@@ -2,6 +2,7 @@ package com.seby.jobleaf.domain.model.user;
 
 import com.seby.jobleaf.domain.exceptions.user.EmployerAccessException;
 import com.seby.jobleaf.domain.exceptions.user.JobSeekerAccessException;
+import com.seby.jobleaf.domain.exceptions.user.PremiumConflictException;
 import com.seby.jobleaf.domain.exceptions.user.UserRoleConflictException;
 
 import java.time.Instant;
@@ -10,6 +11,8 @@ import java.util.UUID;
 /**
  * A registered user who can log in. The password is not part of it: checking credentials is the job of the
  * {@code CredentialsVerifierPort}, so the hash never travels through the application.
+ *
+ * @param premium true once a job seeker bought Premium (one-time Stripe payment)
  */
 public record JobLeafUser(
         UUID id,
@@ -19,8 +22,30 @@ public record JobLeafUser(
         RoleName role,
         UUID companyId,
         String companyName,
-        Instant createdAt
+        Instant createdAt,
+        boolean premium
 ) {
+
+    /**
+     * A user without Premium (most users, and every user before the payment).
+     */
+    public JobLeafUser(UUID id, String name, String email, String mobileNumber, RoleName role, UUID companyId,
+                       String companyName, Instant createdAt) {
+        this(id, name, email, mobileNumber, role, companyId, companyName, createdAt, false);
+    }
+
+    /**
+     * Rule for buying Premium: only job seekers can, and only once (it is a one-time purchase).
+     *
+     * @throws JobSeekerAccessException  for every other role
+     * @throws PremiumConflictException  if the user already has Premium
+     */
+    public void checkCanBuyPremium() {
+        checkIsJobSeeker();
+        if (premium) {
+            throw new PremiumConflictException(id);
+        }
+    }
 
     public boolean isEmployer() {
         return role == RoleName.ROLE_EMPLOYER;

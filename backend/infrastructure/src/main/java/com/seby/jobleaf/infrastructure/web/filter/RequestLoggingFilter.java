@@ -48,7 +48,9 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String uri = request.getRequestURI();
-        if (uri != null && (uri.startsWith("/actuator/health") || uri.startsWith("/actuator/prometheus"))) {
+        // Not logged: health checks and Prometheus run every few seconds, browsers ask for the icon on every page
+        if (uri != null && (uri.startsWith("/actuator/health") || uri.startsWith("/actuator/prometheus")
+                || uri.equals("/favicon.ico"))) {
             filterChain.doFilter(request, response);
             return;
         }

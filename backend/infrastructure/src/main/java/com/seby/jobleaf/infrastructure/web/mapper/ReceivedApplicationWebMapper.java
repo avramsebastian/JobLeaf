@@ -59,6 +59,7 @@ public class ReceivedApplicationWebMapper {
         }
         response.setHasResume(applicant.hasResume());
         response.setHasProfilePicture(applicant.hasProfilePicture());
+        response.setPremium(applicant.premium());
         return response;
     }
 

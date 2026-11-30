@@ -49,7 +49,8 @@ import static org.mockito.Mockito.when;
 class EmployerJobApplicationServicesTest {
 
     static final UUID EMPLOYER_ID = UUID.randomUUID();
-    static final Applicant APPLICANT = new Applicant(USER_ID, "Jane", "jane@example.com", null, DETAILS, true, false);
+    static final Applicant APPLICANT = new Applicant(USER_ID, "Jane", "jane@example.com", null, DETAILS, true, false,
+            false);
 
     static JobLeafUser employerOf(Job job) {
         return new JobLeafUser(EMPLOYER_ID, "Boss", "boss@example.com", null, RoleName.ROLE_EMPLOYER,

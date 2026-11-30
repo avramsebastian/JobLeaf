@@ -1,12 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useCompanies } from '../contexts/CompaniesContext'
-import { useJobsData } from '../contexts/JobsDataContext'
+import { useParams, Link } from 'react-router-dom'
+import { useCompanies } from '../contexts/useCompanies'
+import { useJobsData } from '../contexts/useJobsData'
 import { safeUrl } from '../utils/safeUrl'
 
 const CompanyDetail = () => {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { loading, getCompanyByName } = useCompanies()
   const { jobs } = useJobsData()
   const [company, setCompany] = useState(null)

@@ -31,6 +31,10 @@ tags:
     description: Job applications of a job seeker.
   - name: EmployerJobApplication
     description: Applications an employer received for the jobs of their company.
+  - name: Payment
+    description: Premium purchase with Stripe Checkout.
+  - name: Account
+    description: The logged-in user's own account.
   - name: Authentication
     description: Authentication endpoints.
   - name: CSRF
@@ -882,6 +886,89 @@ paths:
         '429': {$ref: '#/components/responses/TooManyRequests'}
         default: {$ref: '#/components/responses/UnexpectedError'}
 
+  /account/jobseeker:
+    delete:
+      tags: [ Account ]
+      operationId: deleteMyAccount
+      summary: Delete the job seeker's account and all their data.
+      description: >-
+        Permanently deletes the logged-in job seeker: the account, the profile with picture and resume, the saved jobs
+        and the applications, including their audit history. Open applications are no longer counted on their jobs.
+        The access token cookie is cleared, so the user is signed out. This can not be undone. Requires
+        ROLE_JOB_SEEKER.
+      parameters: [ ]
+      responses:
+        '200':
+          description: Account deleted; the response clears the access token cookie.
+          content:
+            application/vnd.jobleaf+json;v=1.0:
+              schema:
+                $ref: '#/components/schemas/DeleteAccountResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '406': {$ref: '#/components/responses/NotAcceptable'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        default: {$ref: '#/components/responses/UnexpectedError'}
+
+  /payments/premium/checkout/jobseeker:
+    post:
+      tags: [ Payment ]
+      operationId: startPremiumCheckout
+      summary: Start buying Premium.
+      description: >-
+        Opens a Stripe Checkout page for Premium (10 EUR, one-time) and returns its URL; the frontend sends the
+        browser there. Card details are entered on Stripe's page only. Already premium answers 409; Stripe not
+        reachable or not configured answers 502. Requires ROLE_JOB_SEEKER.
+      parameters: [ ]
+      responses:
+        '200':
+          description: The Stripe payment page to go to.
+          content:
+            application/vnd.jobleaf+json;v=1.0:
+              schema:
+                $ref: '#/components/schemas/PremiumCheckoutResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '406': {$ref: '#/components/responses/NotAcceptable'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '502': {$ref: '#/components/responses/BadGateway'}
+        default: {$ref: '#/components/responses/UnexpectedError'}
+
+  /payments/premium/confirm/jobseeker:
+    post:
+      tags: [ Payment ]
+      operationId: confirmPremiumPayment
+      summary: Confirm the Premium payment after Stripe sent the user back.
+      description: >-
+        Asks Stripe whether the checkout is paid, belongs to the logged-in user and is the Premium price; only then
+        the user becomes premium. Confirming again changes nothing. Not paid answers 402, someone else's or unknown
+        checkout 400. Requires ROLE_JOB_SEEKER.
+      parameters: [ ]
+      requestBody:
+        required: true
+        content:
+          application/vnd.jobleaf+json;v=1.0:
+            schema:
+              $ref: '#/components/schemas/ConfirmPremiumRequest'
+      responses:
+        '200':
+          description: The user, now premium.
+          content:
+            application/vnd.jobleaf+json;v=1.0:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '402': {$ref: '#/components/responses/PaymentRequired'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '406': {$ref: '#/components/responses/NotAcceptable'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+        '502': {$ref: '#/components/responses/BadGateway'}
+        default: {$ref: '#/components/responses/UnexpectedError'}
+
   /auth/login/public:
     post:
       tags: [Authentication]
@@ -1324,6 +1411,10 @@ components:
           example: "Acme Corp"
         createdAt:
           $ref: '#/components/schemas/DateTime'
+        premium:
+          type: boolean
+          description: True once a job seeker bought Premium.
+          example: false
 
     CompanyRequest:
       type: object
@@ -1892,6 +1983,9 @@ components:
           type: boolean
         hasProfilePicture:
           type: boolean
+        premium:
+          type: boolean
+          description: True if the job seeker bought Premium.
 
     ReceivedApplicationResponse:
       type: object
@@ -1915,6 +2009,38 @@ components:
           type: string
         updatedAt:
           $ref: '#/components/schemas/DateTime'
+
+    DeleteAccountResponse:
+      type: object
+      additionalProperties: false
+      required: [ message ]
+      properties:
+        message:
+          type: string
+          example: "Your account and all your data were deleted"
+
+    PremiumCheckoutResponse:
+      type: object
+      additionalProperties: false
+      required: [ checkoutUrl ]
+      properties:
+        checkoutUrl:
+          type: string
+          format: uri
+          description: Stripe's hosted payment page.
+          example: "https://checkout.stripe.com/c/pay/cs_test_a1B2c3"
+
+    ConfirmPremiumRequest:
+      type: object
+      additionalProperties: false
+      required: [ sessionId ]
+      properties:
+        sessionId:
+          type: string
+          maxLength: 255
+          pattern: '^cs_[A-Za-z0-9_]+$'
+          description: The checkout id Stripe added to the success URL.
+          example: "cs_test_a1B2c3"
 
     ContactStatus:
       type: string
@@ -2031,8 +2157,32 @@ components:
             type: string
           example:
             email: "must be a well-formed email address"
+        retryAfterSeconds:
+          type: integer
+          format: int64
+          description: Seconds to wait before trying again. Only present for 429 Too Many Requests.
+        traceId:
+          type: string
+          maxLength: 64
+          pattern: '^[0-9a-f]+$'
+          description: >-
+            Id of the request's trace. The same id is in the server logs and in Grafana Tempo, so a reported error
+            can be found there. Present whenever tracing is active.
+          example: "63f8e5ed75b323c150773cd9b6a40438"
 
   responses:
+    PaymentRequired:
+      description: Payment Required. The Stripe checkout was not paid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    BadGateway:
+      description: Bad Gateway. The payment provider (Stripe) could not be reached or is not configured.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
     BadRequest:
       description: Bad Request. Malformed body or invalid fields; validation messages are listed in `errors`.
       content:

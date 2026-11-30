@@ -19,6 +19,25 @@ class CompanyDetailsTest {
                 "A company", employees, "https://a.example");
     }
 
+    private static CompanyDetails withLocations(String locations) {
+        return new CompanyDetails("DerpCorp", "/logos/a.png", "Technology", "Large", 4.0, locations, 2010,
+                "A company", 10, "https://a.example");
+    }
+
+    @Test
+    @DisplayName("Should split locations one by one, skipping empty entries, and limit each to 100 characters")
+    void locations() {
+        assertThat(CompanyDetails.splitLocations(" Sydney ,San Francisco,, London ,"))
+                .containsExactly("Sydney", "San Francisco", "London");
+
+        assertThatThrownBy(() -> withLocations(" , ,"))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("Locations can not be empty");
+        assertThatThrownBy(() -> withLocations("Bucharest, " + "x".repeat(101)))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("Each location must be at most 100 characters");
+    }
+
     @Test
     @DisplayName("Should trim the texts and give a company without rating 0")
     void validDetails_normalized() {

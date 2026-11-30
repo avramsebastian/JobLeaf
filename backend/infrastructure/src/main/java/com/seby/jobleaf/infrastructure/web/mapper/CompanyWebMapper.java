@@ -56,12 +56,14 @@ public class CompanyWebMapper {
      * Request DTO to domain details. CompanyDetails validates again, so the domain stays safe without the web layer.
      */
     public CompanyDetails toCompanyDetails(CompanyRequest request) {
+        // Read once into a variable: checking one call for null and then using a second call is not safe
+        var rating = request.getRating();
         return new CompanyDetails(
                 request.getName(),
                 request.getLogo(),
                 request.getIndustry(),
                 request.getSize(),
-                request.getRating() == null ? null : request.getRating().doubleValue(),
+                rating == null ? null : rating.doubleValue(),
                 request.getLocations(),
                 request.getFounded(),
                 request.getDescription(),

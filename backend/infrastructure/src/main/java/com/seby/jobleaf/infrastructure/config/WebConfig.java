@@ -1,5 +1,6 @@
 package com.seby.jobleaf.infrastructure.config;
 
+import com.seby.jobleaf.infrastructure.web.controller.FaviconController;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
@@ -20,9 +21,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     /**
      * {@inheritDoc}
+     * <p>
+     * Every API controller lives under {@code /jobleaf}. The favicon is the exception: browsers always ask for it at
+     * the root, {@code /favicon.ico}.
      */
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix("/jobleaf", _ -> true);
+        configurer.addPathPrefix("/jobleaf", controller -> controller != FaviconController.class);
     }
 }

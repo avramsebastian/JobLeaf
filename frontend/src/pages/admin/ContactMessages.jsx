@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import httpClient from "../../config/httpClient";
 import { API_ENDPOINTS } from "../../config/api";
@@ -24,16 +24,9 @@ const ContactMessages = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
 
-  useEffect(() => {
-    // Cancel the request when the effect is cleaned up. In development <StrictMode> mounts the page twice, so
-    // without this the same page was requested twice; it also drops answers for old filters when the user
-    // changes sort or page quickly
-    const controller = new AbortController();
-    fetchMessages(controller.signal);
-    return () => controller.abort();
-  }, [sortBy, sortDir, pageNumber, pageSize]);
-
-  const fetchMessages = async (signal) => {
+  // useCallback: the same function as long as page and sorting stay the same, so the effect below runs again
+  // exactly when one of them changes
+  const fetchMessages = useCallback(async (signal) => {
     try {
       console.log("Starting fetchMessages...");
       console.log("API Endpoint:", API_ENDPOINTS.ADMIN_CONTACTS);
@@ -107,7 +100,16 @@ const ContactMessages = () => {
         setIsLoading(false);
       }
     }
-  };
+  }, [pageNumber, pageSize, sortBy, sortDir]);
+
+  useEffect(() => {
+    // Cancel the request when the effect is cleaned up. In development <StrictMode> mounts the page twice, so
+    // without this the same page was requested twice; it also drops answers for old filters when the user
+    // changes sort or page quickly
+    const controller = new AbortController();
+    fetchMessages(controller.signal);
+    return () => controller.abort();
+  }, [fetchMessages]);
 
   const handleRowClick = (messageId) => {
     // Toggle expanded state - if clicking the same row, collapse it

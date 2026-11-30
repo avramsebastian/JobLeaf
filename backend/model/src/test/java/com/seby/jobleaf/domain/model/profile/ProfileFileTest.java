@@ -75,4 +75,17 @@ class ProfileFileTest {
         assertThat(ProfileFile.safeName("cv\";\r\nSet-Cookie: x.pdf")).isEqualTo("cvSet-Cookie x.pdf");
         assertThat(ProfileFile.safeName("a".repeat(300) + ".pdf")).hasSize(255).endsWith(".pdf");
     }
+
+    @Test
+    @DisplayName("Should compare files by their bytes, and print only the size")
+    void equalsByContent() {
+        var first = new ProfileFile("cv.pdf", ProfileFileType.PDF, "%PDF-1.7".getBytes());
+        var sameBytes = new ProfileFile("cv.pdf", ProfileFileType.PDF, "%PDF-1.7".getBytes());
+        var otherBytes = new ProfileFile("cv.pdf", ProfileFileType.PDF, "%PDF-1.4".getBytes());
+
+        assertThat(first).isEqualTo(sameBytes).hasSameHashCodeAs(sameBytes).isNotEqualTo(otherBytes);
+        assertThat(ProfileFile.metadata("cv.pdf", ProfileFileType.PDF))
+                .isEqualTo(ProfileFile.metadata("cv.pdf", ProfileFileType.PDF));
+        assertThat(first).hasToString("ProfileFile[name=cv.pdf, type=PDF, size=8]");
+    }
 }

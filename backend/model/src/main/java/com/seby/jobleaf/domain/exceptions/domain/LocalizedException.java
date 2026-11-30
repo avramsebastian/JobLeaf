@@ -9,6 +9,13 @@ public abstract class LocalizedException extends RuntimeException {
         super(fallbackMessage);
     }
 
+    /**
+     * Keeps the original error (e.g. a failed call to an outside service), so the logs show what went wrong.
+     */
+    protected LocalizedException(String fallbackMessage, Throwable cause) {
+        super(fallbackMessage, cause);
+    }
+
     public abstract String getMessageKey();
 
     public Object[] getArgs() {

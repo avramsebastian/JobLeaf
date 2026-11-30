@@ -56,6 +56,9 @@ public class PathsConfig {
     @Bean(name = "jobSeekerPaths")
     public List<String> jobSeekerPaths() {
         return List.of(
+                "/jobleaf/account/jobseeker",
+                "/jobleaf/payments/premium/checkout/jobseeker",
+                "/jobleaf/payments/premium/confirm/jobseeker",
                 "/jobleaf/profile/jobseeker",
                 "/jobleaf/profile/picture/jobseeker",
                 "/jobleaf/profile/resume/jobseeker",
@@ -77,8 +80,11 @@ public class PathsConfig {
     public List<String> infrastructurePaths() {
         return List.of(
                 "/actuator/health/**",
+                "/actuator/info",
                 "/actuator/prometheus",
-                "/error"
+                "/error",
+                // Browsers ask every site for its icon; FaviconController answers 204 (without this rule: 401)
+                "/favicon.ico"
         );
     }
 }

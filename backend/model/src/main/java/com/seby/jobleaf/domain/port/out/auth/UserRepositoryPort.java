@@ -47,6 +47,19 @@ public interface UserRepositoryPort {
     JobLeafUser assignCompany(UUID userId, UUID companyId);
 
     /**
+     * Gives the user Premium (after a confirmed payment).
+     *
+     * @return the updated user
+     */
+    JobLeafUser markPremium(UUID userId);
+
+    /**
+     * Permanently deletes the user with everything that belongs to them: profile, saved jobs and applications
+     * (database cascade) and their audit history, so no personal data is left behind.
+     */
+    void deleteWithAllData(UUID userId);
+
+    /**
      * Data needed to create a user. The password is passed separately and only as a hash.
      */
     record NewUser(String name, String email, String mobileNumber, RoleName role) {

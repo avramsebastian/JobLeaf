@@ -42,14 +42,16 @@ public class ListReceivedApplicationsService implements ListReceivedApplications
                 .orElseThrow(() -> UserNotFoundException.byId(employerId))
                 .requireEmployerCompany();
 
-        // A job of another company answers 404, like a job that does not exist: nothing about it leaks
-        jobRepositoryPort.findById(jobId)
+        // A job of another company answers 404, like a job that does not exist: nothing about it leaks.
+        // Only the check is needed here, not the job itself.
+        boolean ownJob = jobRepositoryPort.findById(jobId)
                 .filter(job -> job.belongsTo(companyId))
-                .orElseThrow(() -> {
-                    log.warn("Employer {} tried to read the applications of job {}, which is not in company {}",
-                            employerId, jobId, companyId);
-                    return new JobNotFoundException(jobId);
-                });
+                .isPresent();
+        if (!ownJob) {
+            log.warn("Employer {} tried to read the applications of job {}, which is not in company {}",
+                    employerId, jobId, companyId);
+            throw new JobNotFoundException(jobId);
+        }
 
         List<ReceivedApplication> applications = jobApplicationRepositoryPort.findReceivedByJob(jobId);
         log.debug("Employer {} read {} applications of job {}", employerId, applications.size(), jobId);

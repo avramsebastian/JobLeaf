@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { useJobs } from '../context/JobContext';
-import { useAuth } from '../context/AuthContext';
-import { useCompanies } from '../contexts/CompaniesContext';
+import { useJobs } from '../context/useJobs';
+import { useAuth } from '../context/useAuth';
+import { useCompanies } from '../contexts/useCompanies';
 import { isDeadlinePassed, formatDeadline } from '../utils/jobDeadline';
 
 const SavedJobs = () => {

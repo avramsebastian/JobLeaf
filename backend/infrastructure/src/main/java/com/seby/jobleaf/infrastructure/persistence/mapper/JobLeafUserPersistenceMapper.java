@@ -22,7 +22,8 @@ public class JobLeafUserPersistenceMapper {
                 entity.getRole().getName(),
                 entity.getCompany() == null ? null : entity.getCompany().getId(),
                 entity.getCompany() == null ? null : entity.getCompany().getName(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.isPremium()
         );
     }
 }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,7 +40,8 @@ class CompanyPersistenceMapperTest {
         entity.setIndustry("Consulting");
         entity.setSize("Medium");
         entity.setRating(4.6);
-        entity.setLocations("Paris, London");
+        // Stored one per row; the domain and the API see them as one comma separated text
+        entity.setLocations(new ArrayList<>(List.of("Paris", "London")));
         entity.setFounded(2012);
         entity.setDescription("Expert IT consulting firm.");
         entity.setEmployees(350);
@@ -57,7 +59,7 @@ class CompanyPersistenceMapperTest {
         assertThat(domain.industry()).isEqualTo("Consulting");
         assertThat(domain.size()).isEqualTo("Medium");
         assertThat(domain.rating()).isEqualTo(4.6);
-        assertThat(domain.locations()).isEqualTo("Paris, London");
+        assertThat(domain.locations()).isEqualTo("Paris,London");
         assertThat(domain.founded()).isEqualTo(2012);
         assertThat(domain.description()).isEqualTo("Expert IT consulting firm.");
         assertThat(domain.employees()).isEqualTo(350);
@@ -121,7 +123,7 @@ class CompanyPersistenceMapperTest {
         assertThat(entity.getIndustry()).isEqualTo("Biotech");
         assertThat(entity.getSize()).isEqualTo("Small");
         assertThat(entity.getRating()).isEqualTo(4.9);
-        assertThat(entity.getLocations()).isEqualTo("Boston");
+        assertThat(entity.getLocations()).containsExactly("Boston");
         assertThat(entity.getFounded()).isEqualTo(2020);
         assertThat(entity.getDescription()).isEqualTo("Next-gen biology products.");
         assertThat(entity.getEmployees()).isEqualTo(50);

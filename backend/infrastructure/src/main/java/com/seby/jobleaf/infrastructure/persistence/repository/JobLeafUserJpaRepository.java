@@ -2,6 +2,7 @@ package com.seby.jobleaf.infrastructure.persistence.repository;
 
 import com.seby.jobleaf.infrastructure.persistence.entity.JobLeafUserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,4 +27,29 @@ public interface JobLeafUserJpaRepository extends JpaRepository<JobLeafUserEntit
     boolean existsByEmail(String email);
 
     boolean existsByMobileNumber(String mobileNumber);
+
+    /*
+     * Deleting a user's data. Native SQL, because the Envers audit tables (*_aud) have no entities.
+     * clearAutomatically: entities loaded earlier in the transaction are dropped from the persistence context, so
+     * Hibernate does not try to write a deleted row later.
+     */
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from job_applications_aud where user_id = :userId", nativeQuery = true)
+    int deleteApplicationsHistory(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from profiles_aud where user_id = :userId", nativeQuery = true)
+    int deleteProfileHistory(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from users_aud where id = :userId", nativeQuery = true)
+    int deleteUserHistory(@Param("userId") UUID userId);
+
+    /**
+     * The database cascade ({@code ON DELETE CASCADE}) deletes the profile, saved jobs and applications with it.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "delete from users where id = :userId", nativeQuery = true)
+    int deleteUser(@Param("userId") UUID userId);
 }

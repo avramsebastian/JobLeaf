@@ -45,6 +45,12 @@ public class JobLeafUserEntity extends BaseEntity {
     @Column(name = "mobile_number", unique = true, length = 20)
     private String mobileNumber;
 
+    /**
+     * Set once after a successful Stripe payment; never set back (no refunds).
+     */
+    @Column(name = "is_premium", nullable = false)
+    private boolean premium;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)
     private RoleEntity role;

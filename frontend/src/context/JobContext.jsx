@@ -1,18 +1,9 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from './AuthContext';
-import { useJobsData } from '../contexts/JobsDataContext';
+import { useState, useEffect } from 'react';
+import { JobContext } from './useJobs';
+import { useAuth } from './useAuth';
+import { useJobsData } from '../contexts/useJobsData';
 import * as savedJobService from '../services/savedJobService';
 import * as jobApplicationService from '../services/jobApplicationService';
-
-const JobContext = createContext();
-
-export const useJobs = () => {
-  const context = useContext(JobContext);
-  if (!context) {
-    throw new Error('useJobs must be used within a JobProvider');
-  }
-  return context;
-};
 
 export const JobProvider = ({ children }) => {
   const [appliedJobs, setAppliedJobs] = useState([]);

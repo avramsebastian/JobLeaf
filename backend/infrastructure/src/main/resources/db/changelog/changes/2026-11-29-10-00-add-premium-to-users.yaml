@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-11-29-10-00-add-premium-to-users
+      author: Seby
+      comment: >-
+        Premium flag of a job seeker, set once after a successful Stripe payment (one-time purchase, no refunds).
+        Existing users are not premium.
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: is_premium
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: users_aud
+            columns:
+              - column:
+                  name: is_premium
+                  type: BOOLEAN
+      rollback:
+        - dropColumn:
+            tableName: users_aud
+            columnName: is_premium
+        - dropColumn:
+            tableName: users
+            columnName: is_premium

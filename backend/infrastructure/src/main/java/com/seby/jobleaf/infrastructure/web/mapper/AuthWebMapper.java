@@ -72,6 +72,7 @@ public class AuthWebMapper {
         response.setCompanyId(user.companyId());
         response.setCompanyName(user.companyName());
         response.setCreatedAt(convertInstant(user.createdAt()));
+        response.setPremium(user.premium());
         return response;
     }
 

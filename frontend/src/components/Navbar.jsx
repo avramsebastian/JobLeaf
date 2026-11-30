@@ -1,12 +1,38 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
-import { useAuth } from "../context/AuthContext";
-import { useJobs } from "../context/JobContext";
+import { useTheme } from "../context/useTheme";
+import { useAuth } from "../context/useAuth";
+import { useJobs } from "../context/useJobs";
+import PremiumBadge from "./PremiumBadge";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  // The profile button and its menu: a click anywhere outside them closes the menu
+  const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showUserMenu) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowUserMenu(false);
+    };
+
+    // Listening only while the menu is open; the cleanup removes the listeners when it closes
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("touchstart", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("touchstart", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showUserMenu]);
   const { theme, toggleTheme } = useTheme();
   // profilePictureUrl: the job seeker's picture (null for other roles or without picture → the initial is shown)
   const { user, profilePictureUrl, logout, isAuthenticated, isEmployer, isJobSeeker, isAdmin } = useAuth();
@@ -115,7 +141,7 @@ const Navbar = () => {
               </button>
 
               {isAuthenticated ? (
-                <div className="relative">
+                <div className="relative" ref={userMenuRef}>
                   <button
                     onClick={() => setShowUserMenu(!showUserMenu)}
                     className="flex items-center space-x-3 px-4 py-2 bg-gradient-to-r from-primary-50 to-purple-50 dark:from-primary-900/20 dark:to-purple-900/20 rounded-xl hover:from-primary-100 hover:to-purple-100 dark:hover:from-primary-800/30 dark:hover:to-purple-800/30 transition-all duration-300"
@@ -134,8 +160,9 @@ const Navbar = () => {
                       </div>
                     )}
                     <div className="text-left">
-                      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
                         {user.name}
+                        {user.premium && <PremiumBadge />}
                       </div>
                       <div className="text-xs text-primary-600 dark:text-primary-400">
                         {isEmployer ? user.company : user.title}
@@ -159,8 +186,9 @@ const Navbar = () => {
                   {showUserMenu && (
                     <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
                       <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-1">
                           {user.name}
+                          {user.premium && <PremiumBadge />}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">
                           {user.email}
@@ -199,6 +227,16 @@ const Navbar = () => {
                             </svg>
                             My Profile
                           </Link>
+                          {!user.premium && (
+                            <Link
+                              to="/premium"
+                              className="flex items-center px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                              onClick={() => setShowUserMenu(false)}
+                            >
+                              <PremiumBadge className="w-4 h-4 mr-3" />
+                              Upgrade to Premium
+                            </Link>
+                          )}
                           <Link
                             to="/applied-jobs"
                             className="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
@@ -471,8 +509,9 @@ const Navbar = () => {
                       </div>
                     )}
                     <div>
-                      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
                         {user.name}
+                        {user.premium && <PremiumBadge />}
                       </div>
                       <div className="text-xs text-primary-600 dark:text-primary-400">
                         {isEmployer ? user.company : user.title}
