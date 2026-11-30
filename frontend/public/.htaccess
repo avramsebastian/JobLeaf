@@ -56,11 +56,11 @@ Options -Indexes
 # ---------------------------------------------------------------------------------------------------------------------
 <IfModule mod_headers.c>
     # Where the page may load things from. 'self' = this site. Only the outside services JobLeaf really uses:
-    #   - the backend API (connect-src): CHANGE http://localhost:8080 TO THE REAL API ADDRESS WHEN HOSTING
+    #   - the backend API: on the same domain ('self'), the server forwards /jobleaf to the backend
     #   - Cloudflare Turnstile, the captcha (script + iframe)
     #   - Google Fonts (stylesheet + font files)
     # Stripe needs nothing here: the browser is sent to Stripe's own page, nothing of Stripe runs inside JobLeaf.
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http://localhost:8080 https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 
     # The site can not be put inside a frame on another site (clickjacking)
     Header always set X-Frame-Options "DENY"

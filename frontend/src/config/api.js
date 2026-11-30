@@ -3,9 +3,9 @@
  * Centralized configuration for all API endpoints
  */
 
-// Base URL for the backend API
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/jobleaf";
+// Base URL for the backend API: http://localhost:8080/jobleaf locally, /jobleaf in production (Vercel forwards it
+// to the backend). Required: vite.config.js stops the dev server and the build when it is missing.
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // API Version Configuration
 // Default version sent in Accept header for all REST API calls

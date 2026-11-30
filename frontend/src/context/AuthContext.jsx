@@ -169,7 +169,8 @@ export const AuthProvider = ({ children }) => {
         console.error('[Auth] No response from server');
         return {
           success: false,
-          error: 'Cannot connect to server. Please check if backend is running on http://localhost:8080'
+          // The free server sleeps when idle and needs up to a minute to wake up
+          error: 'The server is not reachable right now. If the site was idle, it may need up to a minute to start. Please try again.'
         };
       } else {
         // Something else happened
@@ -246,7 +247,8 @@ export const AuthProvider = ({ children }) => {
         console.error('[Auth] No response from server');
         return {
           success: false,
-          error: 'Cannot connect to server. Please check if backend is running on http://localhost:8080'
+          // The free server sleeps when idle and needs up to a minute to wake up
+          error: 'The server is not reachable right now. If the site was idle, it may need up to a minute to start. Please try again.'
         };
       } else {
         // Something else happened

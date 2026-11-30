@@ -76,10 +76,11 @@ public class JobLeafSecurityConfig {
                                                   ProblemDetailSecurityHandler problemDetailSecurityHandler,
                                                   SecretKey jwtSigningKey,
                                                   AccessTokenCookies accessTokenCookies,
-                                                  @Value("${jobleaf.jwt.header:Authorization}") String jwtHeader,
-                                                  @Value("${jobleaf.rate-limit.enabled:true}") boolean rateLimitEnabled,
-                                                  @Value("${jobleaf.captcha.enabled:true}") boolean captchaEnabled,
-                                                  @Value("${jobleaf.captcha.secret:}") String captchaSecret,
+                                                  CorsConfigurationSource corsConfigurationSource,
+                                                  @Value("${jobleaf.jwt.header}") String jwtHeader,
+                                                  @Value("${jobleaf.rate-limit.enabled}") boolean rateLimitEnabled,
+                                                  @Value("${jobleaf.captcha.enabled}") boolean captchaEnabled,
+                                                  @Value("${jobleaf.captcha.secret}") String captchaSecret,
                                                   @Qualifier("handlerExceptionResolver")
                                                   HandlerExceptionResolver handlerExceptionResolver) {
         CaptchaFilter captchaFilter = captchaFilter(captchaEnabled, captchaSecret, handlerExceptionResolver);
@@ -87,7 +88,7 @@ public class JobLeafSecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                         .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
-                .cors(corsConfig -> corsConfig.configurationSource(corsConfigurationSource()))
+                .cors(corsConfig -> corsConfig.configurationSource(corsConfigurationSource))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> {
                     requests.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD).permitAll();
@@ -132,10 +133,15 @@ public class JobLeafSecurityConfig {
         return new CaptchaFilter(CaptchaFilter.PROTECTED_PATHS, verifier::verify, resolver);
     }
 
+    /**
+     * Origins from {@code jobleaf.cors.allowed-origins} (CORS_ALLOWED_ORIGINS, comma separated). In production the
+     * browser calls the API through Vercel's proxy on the site's own domain, so CORS is only used in development.
+     */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${jobleaf.cors.allowed-origins}") List<String> allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(Collections.singletonList("*"));
         config.setAllowedHeaders(Collections.singletonList("*"));
         config.setAllowCredentials(true);

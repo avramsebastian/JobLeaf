@@ -49,7 +49,7 @@ public class StripePaymentAdapter implements PaymentGatewayPort {
     private final RestClient restClient;
 
     @Autowired
-    public StripePaymentAdapter(@Value("${jobleaf.stripe.secret-key:}") String secretKey,
+    public StripePaymentAdapter(@Value("${jobleaf.stripe.secret-key}") String secretKey,
                                 @Value("${jobleaf.frontend.url}") String frontendUrl) {
         this(secretKey, frontendUrl, RestClient.builder().requestFactory(timeouts()));
     }

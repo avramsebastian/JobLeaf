@@ -1,0 +1,8 @@
+# Keeps the Docker build small and secrets out of the image
+**/target/
+.idea/
+*.iml
+docker/
+!docker/.env.example
+*.log
+.git/

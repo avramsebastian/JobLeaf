@@ -51,5 +51,11 @@ jobs:
       - name: Lint Frontend
         run: npm run lint
 
+      # The build requires these (vite.config.js has no defaults). Public, test-only values: the real ones are set
+      # in the Vercel project. 3x000... is Cloudflare's published Turnstile test key
       - name: Build Frontend
         run: npm run build
+        env:
+          VITE_API_BASE_URL: /jobleaf
+          VITE_SITE_URL: https://jobleaf.example
+          VITE_TURNSTILE_SITE_KEY: 3x00000000000000000000FF
