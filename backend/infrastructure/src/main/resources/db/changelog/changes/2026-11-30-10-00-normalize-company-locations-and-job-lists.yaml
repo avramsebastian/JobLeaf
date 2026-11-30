@@ -1,0 +1,128 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-11-30-10-00-normalize-company-locations-and-job-lists
+      author: Seby
+      comment: >-
+        Normal form: a column holds one value, never a list. Company locations ("Sydney,London") and the requirements
+        and benefits of a job (JSON arrays) move to their own tables, one row per value, with its position so the
+        order stays as entered. The existing data is copied over, then the old list columns are dropped
+        (also from the audit tables, where Envers no longer writes them).
+      changes:
+        - createTable:
+            tableName: company_locations
+            columns:
+              - column:
+                  name: company_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_company_locations_company
+                    references: companies(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: location
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: company_locations
+            columnNames: company_id, position
+            constraintName: pk_company_locations
+        - createTable:
+            tableName: job_requirements
+            columns:
+              - column:
+                  name: job_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_job_requirements_job
+                    references: jobs(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: requirement
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: job_requirements
+            columnNames: job_id, position
+            constraintName: pk_job_requirements
+        - createTable:
+            tableName: job_benefits
+            columns:
+              - column:
+                  name: job_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_job_benefits_job
+                    references: jobs(id)
+                    deleteCascade: true
+              - column:
+                  name: position
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: benefit
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: job_benefits
+            columnNames: job_id, position
+            constraintName: pk_job_benefits
+        # Copy the data: one row per value. row_number() gives positions 0, 1, 2... without gaps (empty values are
+        # skipped), which is what the List in the entity expects.
+        - sql:
+            sql: >-
+              INSERT INTO company_locations (company_id, position, location)
+              SELECT c.id, row_number() OVER (PARTITION BY c.id ORDER BY t.ord) - 1, trim(t.value)
+              FROM companies c,
+                   unnest(string_to_array(c.locations, ',')) WITH ORDINALITY AS t(value, ord)
+              WHERE c.locations IS NOT NULL AND trim(t.value) <> ''
+        - sql:
+            sql: >-
+              INSERT INTO job_requirements (job_id, position, requirement)
+              SELECT j.id, row_number() OVER (PARTITION BY j.id ORDER BY t.ord) - 1, trim(t.value)
+              FROM jobs j,
+                   jsonb_array_elements_text(j.requirements::jsonb) WITH ORDINALITY AS t(value, ord)
+              WHERE j.requirements IS NOT NULL AND j.requirements <> '' AND trim(t.value) <> ''
+        - sql:
+            sql: >-
+              INSERT INTO job_benefits (job_id, position, benefit)
+              SELECT j.id, row_number() OVER (PARTITION BY j.id ORDER BY t.ord) - 1, trim(t.value)
+              FROM jobs j,
+                   jsonb_array_elements_text(j.benefits::jsonb) WITH ORDINALITY AS t(value, ord)
+              WHERE j.benefits IS NOT NULL AND j.benefits <> '' AND trim(t.value) <> ''
+        - dropColumn:
+            tableName: companies
+            columnName: locations
+        - dropColumn:
+            tableName: companies_aud
+            columnName: locations
+        - dropColumn:
+            tableName: jobs
+            columns:
+              - column:
+                  name: requirements
+              - column:
+                  name: benefits
+        - dropColumn:
+            tableName: jobs_aud
+            columns:
+              - column:
+                  name: requirements
+              - column:
+                  name: benefits
