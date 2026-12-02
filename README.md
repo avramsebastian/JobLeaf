@@ -6,7 +6,7 @@
 |---|---|
 | 🌐 **Live site** | https://job-leaf.vercel.app |
 | ⚙️ **API health** | https://jobleaf-backend.onrender.com/actuator/health |
-| 🧱 **Stack** | Spring Boot 6 · Java 25 · PostgreSQL · React 19 · Vite · Tailwind CSS |
+| 🧱 **Stack** | Spring Boot 4 · Java 25 · PostgreSQL · React 19 · Vite · Tailwind CSS |
 | 🔐 **Security headers** | **A+** on [securityheaders.com](https://securityheaders.com) |
 | 🔎 **SEO** | Lighthouse SEO **100** |
 
@@ -282,7 +282,7 @@ docker compose down        # keeps the data; add -v only to delete it
 ## ⚙️ Configuration
 
 Every value that differs between environments comes from an environment variable, **without defaults**: a missing one stops
-the backend (or the frontend build) and names it. The full list with examples is in [`backend/docker/.env.example`](backend/docker/.env.example).
+the backend (or the frontend build) and names it.
 
 ### Backend (Render in production)
 
